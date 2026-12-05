@@ -66,8 +66,9 @@ def build_client(settings, avail_topic: str, fw_version: str, client_factory=Non
 
     Everything here must be set before the first ``connect()``. paho keeps the
     credentials and the Will for its own automatic reconnects. ``apply_auth``
-    leaves the client anonymous when ATL_MQTT_USERNAME is unset, and raises
-    when a username comes without a password (PLAT-197).
+    leaves the client anonymous when ATL_MQTT_USERNAME is unset (the brokers
+    refuse that since PLAT-197 T6), and raises when a username comes without a
+    password (PLAT-197).
     """
     factory = client_factory or (lambda: mqtt.Client(mqtt.CallbackAPIVersion.VERSION2))
     client = factory()

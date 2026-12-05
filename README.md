@@ -43,7 +43,7 @@ Variables the service itself reads at runtime (`ups_mqtt/config.py`, `atlantis.t
 | `UPS_PORT` | NUT server port | `3493` |
 | `MQTT_HOST` | Hostname or IP of the MQTT broker | `localhost` |
 | `MQTT_PORT` | MQTT broker port | `1883` |
-| `ATL_MQTT_USERNAME` | Broker username. Unset means connect anonymously. Applied by `atlantis_core.mqtt_auth.apply_auth` (PLAT-197) | _(unset)_ |
+| `ATL_MQTT_USERNAME` | Broker username. Unset means an anonymous login, which both brokers refuse since PLAT-197 step 5 T6. In Docker the user is `ups-mqtt` and the service refuses to start with a username and no password. Applied by `atlantis_core.mqtt_auth.apply_auth` (PLAT-197) | _(unset)_ |
 | `ATL_MQTT_PASSWORD` | Broker password. Required when `ATL_MQTT_USERNAME` is set, or the service refuses to start. Never logged | _(unset)_ |
 | `SAMPLE_RATE_ONLINE` | Polling interval in seconds when UPS is online | `60` |
 | `SAMPLE_RATE_OFFLINE` | Polling interval in seconds when UPS is offline | `10` |
