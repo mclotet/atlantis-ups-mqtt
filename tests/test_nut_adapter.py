@@ -1,3 +1,4 @@
+import subprocess
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -120,3 +121,23 @@ def test_read_is_online_false_for_ob():
     with patch("subprocess.run", return_value=_make_upsc_result(output)):
         reading = ADAPTER.read()
     assert reading.is_online() is False
+
+
+def test_run_upsc_passes_timeout_to_subprocess():
+    adapter = NutAdapter("ups", "localhost", "3493", timeout_s=3.5)
+    with patch("subprocess.run", return_value=_make_upsc_result(FULL_OUTPUT)) as run:
+        adapter.read()
+    assert run.call_args.kwargs["timeout"] == 3.5
+
+
+def test_run_upsc_default_timeout_is_10s():
+    with patch("subprocess.run", return_value=_make_upsc_result(FULL_OUTPUT)) as run:
+        ADAPTER.read()
+    assert run.call_args.kwargs["timeout"] == 10.0
+
+
+def test_read_raises_nut_unavailable_on_timeout():
+    exc = subprocess.TimeoutExpired(cmd=["upsc", "ups@localhost:3493"], timeout=10)
+    with patch("subprocess.run", side_effect=exc):
+        with pytest.raises(NutUnavailable, match="timed out"):
+            ADAPTER.read()

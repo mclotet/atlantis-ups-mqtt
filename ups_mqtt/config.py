@@ -22,6 +22,9 @@ class Settings(BaseServiceSettings):
     ups_name: str
     ups_host: str
     ups_port: str = "3493"
+    # Max seconds one `upsc` call may take before it is killed and counted as a
+    # NUT failure (PLAT-339).
+    ups_upsc_timeout_s: float = 10.0
 
     # MQTT broker
     mqtt_host: str

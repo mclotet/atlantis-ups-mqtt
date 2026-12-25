@@ -29,6 +29,7 @@ def test_settings_loads_from_toml_and_env(tmp_path, monkeypatch):
     assert s.mqtt_port        == 1883
     assert s.sample_rate_online  == 60
     assert s.sample_rate_offline == 10
+    assert s.ups_upsc_timeout_s == 10.0
 
 
 def test_env_var_overrides_toml(tmp_path, monkeypatch):
