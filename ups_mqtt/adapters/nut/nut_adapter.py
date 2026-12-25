@@ -16,9 +16,23 @@ _BATTERY_FIELDS = (
 )
 
 
+# Upper bound for one `upsc` call (PLAT-339). upsd can accept the TCP connection
+# and never answer; without a timeout the poll loop blocks forever and the
+# retained UPS availability topic stays stale. The loop waits the sample rate
+# *after* a poll returns, so this does not need to be below it.
+DEFAULT_UPSC_TIMEOUT_S = 10.0
+
+
 class NutAdapter(IUpsPort):
-    def __init__(self, ups_name: str, ups_host: str, ups_port: str) -> None:
+    def __init__(
+        self,
+        ups_name: str,
+        ups_host: str,
+        ups_port: str,
+        timeout_s: float = DEFAULT_UPSC_TIMEOUT_S,
+    ) -> None:
         self._target = f"{ups_name}@{ups_host}:{ups_port}"
+        self._timeout_s = timeout_s
 
     def read(self) -> UpsReading:
         raw = self._run_upsc()
@@ -30,7 +44,14 @@ class NutAdapter(IUpsPort):
                 ["upsc", self._target],
                 capture_output=True,
                 text=True,
+                timeout=self._timeout_s,
             )
+        except subprocess.TimeoutExpired as e:
+            # Same path as any other upsc failure: poll_and_publish logs it and
+            # returns None, so availability goes offline and the loop retries.
+            raise NutUnavailable(
+                f"upsc timed out after {self._timeout_s:g}s waiting for {self._target}"
+            ) from e
         except Exception as e:
             raise NutUnavailable(f"upsc subprocess failed: {e}") from e
 

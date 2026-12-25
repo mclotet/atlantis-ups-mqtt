@@ -8,6 +8,9 @@ Categories: Added | Changed | Deprecated | Removed | Fixed | Security
 
 ## [Unreleased]
 
+### Fixed
+- (PLAT-339) `upsc` is now run with a timeout (`UPS_UPSC_TIMEOUT_S`, default 10 s). Before, a upsd that accepted the connection but never answered blocked the poll loop forever: no telemetry and no offline availability message. `subprocess.TimeoutExpired` is raised as `NutUnavailable` like any other upsc failure, so the poll logs a WARNING, publishes the UPS availability offline and retries at `SAMPLE_RATE_OFFLINE`
+
 ### Added
 - (PLAT-197) Optional broker credentials. `ATL_MQTT_USERNAME` / `ATL_MQTT_PASSWORD` are applied to the client before the first connect through `atlantis_core.mqtt_auth.apply_auth`. With no username set the bridge connects anonymously, as before. A username without a password stops startup with a clear error. Client construction moved into `main.build_client()`. Bumped `libs/atlantis-core` `165d6c8` → `068e223` (CORE-189, CORE-190, CORE-191); `pytest -q` passes (64 passed, 1 skipped; the PLAT-257 live-broker test also passes with amqtt installed)
 

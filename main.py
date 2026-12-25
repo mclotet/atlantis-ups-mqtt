@@ -218,7 +218,9 @@ def main() -> None:
         sys.exit(0)
 
     # Instantiate adapters
-    port = NutAdapter(settings.ups_name, settings.ups_host, settings.ups_port)
+    port = NutAdapter(settings.ups_name, settings.ups_host, settings.ups_port,
+        timeout_s=settings.ups_upsc_timeout_s,
+    )
     publisher = MqttPublisher(client, topics)
 
     # Main loop

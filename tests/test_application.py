@@ -1,8 +1,10 @@
 import logging
-from unittest.mock import MagicMock
+import subprocess
+from unittest.mock import MagicMock, patch
 
 import pytest
 
+from ups_mqtt.adapters.nut.nut_adapter import NutAdapter
 from ups_mqtt.application.ups_service import poll_and_publish, publish_ups_availability
 from ups_mqtt.domain.exceptions import NutUnavailable
 from ups_mqtt.domain.models import BatteryMetrics, UpsReading
@@ -112,3 +114,19 @@ def test_poll_and_publish_then_publish_ups_availability_offline_on_nut_failure(l
 
     assert reading is None
     publisher.publish_ups_offline.assert_called_once_with(TS)
+
+
+def test_upsc_timeout_publishes_ups_offline(logger):
+    # PLAT-339: a hung upsd must end in an offline publish, not a blocked loop.
+    adapter = NutAdapter("ups", "localhost", "3493", timeout_s=1)
+    publisher = MagicMock()
+    exc = subprocess.TimeoutExpired(cmd=["upsc", "ups@localhost:3493"], timeout=1)
+
+    with patch("subprocess.run", side_effect=exc):
+        reading = poll_and_publish(adapter, publisher, logger, TS)
+    publish_ups_availability(reading, publisher, TS, ip="192.168.1.50", fw_version="1.0.0", mac="c8c9a3d2f040")
+
+    assert reading is None
+    publisher.publish_battery.assert_not_called()
+    publisher.publish_ups_offline.assert_called_once_with(TS)
+    publisher.publish_ups_online.assert_not_called()
